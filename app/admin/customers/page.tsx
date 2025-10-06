@@ -31,6 +31,7 @@ export default function CustomersPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [selectedCustomer, setSelectedCustomer] = useState<any>(null)
   const [editingCustomer, setEditingCustomer] = useState<any>(null)
   const [deletingCustomer, setDeletingCustomer] = useState<any>(null)
 
@@ -298,11 +299,6 @@ export default function CustomersPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Customer</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Contact</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Bookings</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Total Spent</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Last Activity</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -322,40 +318,15 @@ export default function CustomersPage() {
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">{customer.name}</p>
-                            <p className="text-sm text-gray-600">{customer.location}</p>
+                            <p className="text-sm text-gray-600">{customer.email}</p>
+                            <p className="text-xs text-gray-500">{customer.location}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{customer.email}</p>
-                          <p className="text-sm text-gray-600">{customer.phone}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <span className="font-medium text-gray-900">{customer.totalBookings}</span>
-                          <div className="flex items-center space-x-1">
-                            <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                            <span className="text-sm text-gray-600">{customer.rating}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="font-semibold text-gray-900">${customer.totalSpent.toLocaleString()}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(customer.status)}`}>
-                          {customer.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-gray-600">{customer.lastActivity}</span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
                           <button
-                            onClick={() => console.log('View customer:', customer)}
+                            onClick={() => setSelectedCustomer(customer)}
                             className="p-2 text-gray-400 hover:text-blue-600 transition-colors duration-200"
                             title="View Details"
                           >
@@ -386,6 +357,102 @@ export default function CustomersPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Customer Details Modal */}
+          {selectedCustomer && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Customer Details</h3>
+                    <button
+                      onClick={() => setSelectedCustomer(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center">
+                      <span className="text-white font-semibold text-sm">{selectedCustomer.avatar}</span>
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedCustomer.name}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedCustomer.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Contact</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <Mail className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCustomer.email}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Phone className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCustomer.phone}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Location</h4>
+                      <div className="flex items-center space-x-2">
+                        <MapPin className="w-4 h-4 text-gray-400" />
+                        <span className="text-sm text-gray-900">{selectedCustomer.location}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Membership</h4>
+                      <div className="space-y-1">
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">Joined {new Date(selectedCustomer.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                          <span className="text-sm text-gray-900">Rating: {selectedCustomer.rating}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Activity</h4>
+                      <p className="text-sm text-gray-900">Bookings: {selectedCustomer.totalBookings}</p>
+                      <p className="text-sm text-gray-900">Total Spent: ${selectedCustomer.totalSpent.toLocaleString()}</p>
+                      <p className="text-xs text-gray-500">Last Activity: {selectedCustomer.lastActivity}</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedCustomer.status)}`}>
+                        {selectedCustomer.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedCustomer(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Customer Modal */}
 

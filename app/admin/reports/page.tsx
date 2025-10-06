@@ -20,7 +20,9 @@ import {
   Building,
   BarChart3,
   PieChart,
-  LineChart
+  LineChart,
+  XCircle,
+  Trash2
 } from 'lucide-react'
 import Navigation from '@/components/Navigation'
 
@@ -28,6 +30,11 @@ export default function AdminReportsPage() {
   const { t } = useLanguage()
   const [selectedPeriod, setSelectedPeriod] = useState('last30days')
   const [selectedReport, setSelectedReport] = useState('overview')
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [editingReport, setEditingReport] = useState<any>(null)
+  const [deletingReport, setDeletingReport] = useState<any>(null)
 
   const reportTypes = [
     {
@@ -158,6 +165,18 @@ export default function AdminReportsPage() {
   const handleDownloadReport = () => {
     console.log('Downloading report:', selectedReport)
     // Handle report download logic here
+  }
+
+  const handleSaveEdit = () => {
+    // Persist edit changes here
+    setShowEditModal(false)
+    setEditingReport(null)
+  }
+
+  const handleConfirmDelete = () => {
+    // Perform delete here
+    setShowDeleteModal(false)
+    setDeletingReport(null)
   }
 
   return (

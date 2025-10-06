@@ -311,12 +311,6 @@ export default function AdminTransfersPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Transfer Details</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Route</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Vehicle</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Driver</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Duration</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -337,52 +331,9 @@ export default function AdminTransfersPage() {
                           <div>
                             <p className="font-medium text-gray-900">{transfer.type}</p>
                             <p className="text-sm text-gray-600">ID: {transfer.id}</p>
-                            <p className="text-xs text-gray-500">Capacity: {transfer.capacity} people</p>
+                            <p className="text-xs text-gray-500">{transfer.from} → {transfer.to}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{transfer.from}</span>
-                          </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{transfer.to}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <Car className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{transfer.vehicle}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{transfer.driver}</p>
-                          <p className="text-xs text-gray-500">{transfer.phone}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <Clock className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{transfer.duration}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">{transfer.price}</span>
-                          <span className="text-xs text-gray-500">{transfer.currency}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(transfer.status)}`}>
-                          {getStatusIcon(transfer.status)}
-                          <span className="ml-1">{transfer.status}</span>
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
@@ -418,6 +369,113 @@ export default function AdminTransfersPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Transfer Details Modal */}
+          {selectedTransfer && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Transfer Details</h3>
+                    <button
+                      onClick={() => setSelectedTransfer(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                      {getVehicleIcon(selectedTransfer.type)}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedTransfer.type}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedTransfer.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Route</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedTransfer.from}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedTransfer.to}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Vehicle & Capacity</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <Car className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedTransfer.vehicle}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Users className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">Capacity: {selectedTransfer.capacity}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Duration</h4>
+                      <div className="flex items-center space-x-2">
+                        <Clock className="w-4 h-4 text-gray-400" />
+                        <span className="text-sm text-gray-900">{selectedTransfer.duration}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Price</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">{selectedTransfer.price}</span>
+                        <span className="text-xs text-gray-500">{selectedTransfer.currency}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Driver</h4>
+                      <div className="space-y-1">
+                        <p className="text-sm text-gray-900">{selectedTransfer.driver}</p>
+                        <p className="text-xs text-gray-500">{selectedTransfer.phone}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedTransfer.status)}`}>
+                        {getStatusIcon(selectedTransfer.status)}
+                        <span className="ml-1">{selectedTransfer.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedTransfer(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Transfer Modal */}
           {showAddModal && (

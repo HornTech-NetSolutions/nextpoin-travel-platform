@@ -320,6 +320,99 @@ export default function AdminVisasPage() {
             </div>
           </motion.div>
 
+          {/* View Visa Details Modal */}
+          {selectedVisa && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Visa Details</h3>
+                    <button
+                      onClick={() => setSelectedVisa(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center">
+                      <User className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedVisa.applicantName}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedVisa.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Visa Details</h4>
+                      <div className="flex items-center space-x-2">
+                        {getVisaIcon(selectedVisa.visaType)}
+                        <span className="text-sm text-gray-900">{selectedVisa.visaType}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Destination</h4>
+                      <div className="flex items-center space-x-2">
+                        <Globe className="w-4 h-4 text-gray-400" />
+                        <span className="text-sm text-gray-900">{selectedVisa.destination}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Dates</h4>
+                      <p className="text-sm text-gray-900">Applied: {formatDate(selectedVisa.applicationDate)}</p>
+                      <p className="text-sm text-gray-600">Processed: {formatDate(selectedVisa.processingDate)}</p>
+                      {selectedVisa.expiryDate && (
+                        <p className="text-sm text-gray-600">Expires: {formatDate(selectedVisa.expiryDate)}</p>
+                      )}
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Processing</h4>
+                      <p className="text-sm text-gray-900">{selectedVisa.processingTime}</p>
+                      <p className="text-xs text-gray-500">{selectedVisa.documents.length} documents</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Fee</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">{selectedVisa.fee}</span>
+                        <span className="text-xs text-gray-500">{selectedVisa.currency}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedVisa.status)}`}>
+                        {getStatusIcon(selectedVisa.status)}
+                        <span className="ml-1">{selectedVisa.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedVisa(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
           {/* Visas Table */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -332,12 +425,6 @@ export default function AdminVisasPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Applicant</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Visa Details</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Destination</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Dates</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Processing</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Fee</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -361,49 +448,6 @@ export default function AdminVisasPage() {
                             <p className="text-xs text-gray-500">{visa.nationality}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          {getVisaIcon(visa.visaType)}
-                          <div>
-                            <p className="text-sm text-gray-900">{visa.visaType}</p>
-                            <p className="text-xs text-gray-500">ID: {visa.id}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <Globe className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{visa.destination}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">Applied: {formatDate(visa.applicationDate)}</p>
-                          <p className="text-sm text-gray-600">Processed: {formatDate(visa.processingDate)}</p>
-                          {visa.expiryDate && (
-                            <p className="text-sm text-gray-600">Expires: {formatDate(visa.expiryDate)}</p>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{visa.processingTime}</p>
-                          <p className="text-xs text-gray-500">{visa.documents.length} documents</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">{visa.fee}</span>
-                          <span className="text-xs text-gray-500">{visa.currency}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(visa.status)}`}>
-                          {getStatusIcon(visa.status)}
-                          <span className="ml-1">{visa.status}</span>
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">

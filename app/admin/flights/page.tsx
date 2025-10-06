@@ -347,12 +347,6 @@ export default function AdminFlightsPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Flight Details</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Route</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Schedule</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Aircraft</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Capacity</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -377,65 +371,7 @@ export default function AdminFlightsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{flight.from}</span>
-                          </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{flight.to}</span>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-1">{flight.route}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <Calendar className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{formatDateTime(flight.departure)}</span>
-                          </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <Clock className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-600">{flight.duration}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{flight.aircraft}</p>
-                          <p className="text-xs text-gray-500">Capacity: {flight.capacity}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm text-gray-900">{flight.booked}/{flight.capacity}</span>
-                            <span className="text-xs text-gray-500">{calculateLoadFactor(flight.booked, flight.capacity)}%</span>
-                          </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${calculateLoadFactor(flight.booked, flight.capacity) > 80 ? 'bg-red-500' :
-                                calculateLoadFactor(flight.booked, flight.capacity) > 60 ? 'bg-yellow-500' : 'bg-green-500'
-                                }`}
-                              style={{ width: `${calculateLoadFactor(flight.booked, flight.capacity)}%` }}
-                            ></div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">${flight.price}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(flight.status)}`}>
-                          {getStatusIcon(flight.status)}
-                          <span className="ml-1">{flight.status}</span>
-                        </span>
-                      </td>
+
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
                           <button
@@ -470,6 +406,118 @@ export default function AdminFlightsPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Flight Details Modal */}
+          {selectedFlight && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Flight Details</h3>
+                    <button
+                      onClick={() => setSelectedFlight(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                      <Plane className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedFlight.airline} • {selectedFlight.flightNumber}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedFlight.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Route</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedFlight.from}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedFlight.to}</span>
+                        </div>
+                        <p className="text-xs text-gray-500">{selectedFlight.route}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Schedule</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{formatDateTime(selectedFlight.departure)}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Clock className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-600">{selectedFlight.duration}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Aircraft</h4>
+                      <p className="text-sm text-gray-900">{selectedFlight.aircraft}</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Capacity</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-900">{selectedFlight.booked}/{selectedFlight.capacity}</span>
+                          <span className="text-xs text-gray-500">{calculateLoadFactor(selectedFlight.booked, selectedFlight.capacity)}%</span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            className="bg-blue-600 h-2 rounded-full"
+                            style={{ width: `${calculateLoadFactor(selectedFlight.booked, selectedFlight.capacity)}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Price</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">${selectedFlight.price}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedFlight.status)}`}>
+                        {getStatusIcon(selectedFlight.status)}
+                        <span className="ml-1">{selectedFlight.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedFlight(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Flight Modal */}
           {showAddModal && (
@@ -788,3 +836,5 @@ export default function AdminFlightsPage() {
     </div>
   )
 }
+
+

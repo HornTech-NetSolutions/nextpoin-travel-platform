@@ -24,7 +24,8 @@ import {
   Eye,
   DollarSign,
   Clock,
-  CheckCircle
+  CheckCircle,
+  ArrowRight
 } from 'lucide-react'
 import Navigation from '@/components/Navigation'
 
@@ -437,8 +438,8 @@ export default function HotelsPage() {
                             </span>
                           )}
                           <span className={`text-xs px-2 py-1 rounded-full ${hotel.availability === 'Available'
-                              ? 'bg-green-500 text-white'
-                              : 'bg-yellow-500 text-white'
+                            ? 'bg-green-500 text-white'
+                            : 'bg-yellow-500 text-white'
                             }`}>
                             {hotel.availability}
                           </span>

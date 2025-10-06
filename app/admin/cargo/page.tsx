@@ -352,14 +352,7 @@ export default function AdminCargoPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Tracking</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Sender/Receiver</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Route</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Package</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Dates</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Carrier</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Cost</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Shipment Details</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -372,76 +365,17 @@ export default function AdminCargoPage() {
                       transition={{ duration: 0.3, delay: index * 0.1 }}
                       className="hover:bg-gray-50 transition-colors duration-200"
                     >
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="font-medium text-gray-900">{item.trackingNumber}</p>
-                          <p className="text-xs text-gray-500">ID: {item.id}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <User className="w-3 h-3 text-gray-400" />
-                            <span className="text-sm text-gray-900">{item.senderName}</span>
+                      <td className="px-6 py-4 align-top">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center">
+                            <Package className="w-5 h-5 text-white" />
                           </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <User className="w-3 h-3 text-gray-400" />
-                            <span className="text-sm text-gray-600">{item.receiverName}</span>
+                          <div>
+                            <p className="font-medium text-gray-900">{item.trackingNumber}</p>
+                            <p className="text-xs text-gray-500">ID: {item.id}</p>
+                            <p className="text-xs text-gray-500">{item.from} → {item.to}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <MapPin className="w-3 h-3 text-gray-400" />
-                            <span className="text-sm text-gray-900">{item.from}</span>
-                          </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <MapPin className="w-3 h-3 text-gray-400" />
-                            <span className="text-sm text-gray-900">{item.to}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            {getTypeIcon(item.type)}
-                            <span className="text-sm text-gray-900">{item.type}</span>
-                          </div>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <Weight className="w-3 h-3 text-gray-400" />
-                            <span className="text-xs text-gray-500">{item.weight} kg</span>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-1">{item.dimensions}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">Shipped: {formatDate(item.shippingDate)}</p>
-                          <p className="text-sm text-gray-600">Expected: {formatDate(item.expectedDelivery)}</p>
-                          {item.actualDelivery && (
-                            <p className="text-sm text-gray-600">Delivered: {formatDate(item.actualDelivery)}</p>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <Truck className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{item.carrier}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">{item.cost}</span>
-                          <span className="text-xs text-gray-500">{item.currency}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(item.status)}`}>
-                          {getStatusIcon(item.status)}
-                          <span className="ml-1">{item.status}</span>
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
@@ -477,6 +411,136 @@ export default function AdminCargoPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Shipment Details Modal */}
+          {selectedCargo && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Shipment Details</h3>
+                    <button
+                      onClick={() => setSelectedCargo(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center">
+                      <Package className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedCargo.trackingNumber}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedCargo.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Sender & Receiver</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <User className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCargo.senderName} ({selectedCargo.senderPhone})</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <User className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCargo.receiverName} ({selectedCargo.receiverPhone})</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Route</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCargo.from}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCargo.to}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Package</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          {getTypeIcon(selectedCargo.type)}
+                          <span className="text-sm text-gray-900">{selectedCargo.type}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Weight className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedCargo.weight} kg</span>
+                        </div>
+                        <p className="text-xs text-gray-500">{selectedCargo.dimensions}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Dates</h4>
+                      <p className="text-sm text-gray-900">Shipped: {formatDate(selectedCargo.shippingDate)}</p>
+                      <p className="text-sm text-gray-600">Expected: {formatDate(selectedCargo.expectedDelivery)}</p>
+                      {selectedCargo.actualDelivery && (
+                        <p className="text-sm text-gray-600">Delivered: {formatDate(selectedCargo.actualDelivery)}</p>
+                      )}
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Carrier</h4>
+                      <div className="flex items-center space-x-2">
+                        <Truck className="w-4 h-4 text-gray-400" />
+                        <span className="text-sm text-gray-900">{selectedCargo.carrier}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Cost</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">{selectedCargo.cost}</span>
+                        <span className="text-xs text-gray-500">{selectedCargo.currency}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedCargo.status)}`}>
+                        {getStatusIcon(selectedCargo.status)}
+                        <span className="ml-1">{selectedCargo.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {selectedCargo.description && (
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Description</h4>
+                      <p className="text-sm text-gray-700">{selectedCargo.description}</p>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedCargo(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Cargo Shipment Modal */}
           {showAddModal && (

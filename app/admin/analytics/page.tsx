@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { motion } from 'framer-motion'
 import {
@@ -17,12 +18,33 @@ import {
   Compass,
   BarChart3,
   PieChart,
-  Activity
+  Activity,
+  XCircle,
+  Trash2
 } from 'lucide-react'
 import Navigation from '@/components/Navigation'
 
 export default function AnalyticsPage() {
   const { t } = useLanguage()
+
+  // Local state for modals and editing/deleting items
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [editingReport, setEditingReport] = useState<any>(null)
+  const [deletingReport, setDeletingReport] = useState<any>(null)
+
+  const handleSaveEdit = () => {
+    // Persist edit changes here
+    setShowEditModal(false)
+    setEditingReport(null)
+  }
+
+  const handleConfirmDelete = () => {
+    // Perform delete here
+    setShowDeleteModal(false)
+    setDeletingReport(null)
+  }
 
   const analyticsData = {
     revenue: {

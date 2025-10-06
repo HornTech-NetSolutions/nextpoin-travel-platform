@@ -326,12 +326,6 @@ export default function AdminToursPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Tour Details</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Destinations</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Duration</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Participants</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Guide</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -351,61 +345,10 @@ export default function AdminToursPage() {
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">{tour.name}</p>
-                            <p className="text-sm text-gray-600">{tour.type}</p>
-                            <p className="text-xs text-gray-500">ID: {tour.id}</p>
+                            <p className="text-sm text-gray-600">ID: {tour.id}</p>
+                            <p className="text-xs text-gray-500">{tour.destinations.join(', ')}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          {tour.destinations.map((dest, i) => (
-                            <div key={i} className="flex items-center space-x-2">
-                              <MapPin className="w-3 h-3 text-gray-400" />
-                              <span className="text-sm text-gray-900">{dest}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <Clock className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{tour.duration}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm text-gray-900">{tour.currentBookings}/{tour.maxParticipants}</span>
-                            <span className="text-xs text-gray-500">{calculateOccupancyRate(tour.currentBookings, tour.maxParticipants)}%</span>
-                          </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${calculateOccupancyRate(tour.currentBookings, tour.maxParticipants) > 80 ? 'bg-red-500' :
-                                calculateOccupancyRate(tour.currentBookings, tour.maxParticipants) > 60 ? 'bg-yellow-500' : 'bg-green-500'
-                                }`}
-                              style={{ width: `${calculateOccupancyRate(tour.currentBookings, tour.maxParticipants)}%` }}
-                            ></div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{tour.guide}</p>
-                          <p className="text-xs text-gray-500">{tour.phone}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">{tour.price}</span>
-                          <span className="text-xs text-gray-500">{tour.currency}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(tour.status)}`}>
-                          {getStatusIcon(tour.status)}
-                          <span className="ml-1">{tour.status}</span>
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
@@ -441,6 +384,143 @@ export default function AdminToursPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Tour Details Modal */}
+          {selectedTour && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Tour Details</h3>
+                    <button
+                      onClick={() => setSelectedTour(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                      {getTourIcon(selectedTour.type)}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedTour.name}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedTour.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Type & Duration</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <Compass className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedTour.type}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Clock className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedTour.duration}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Participants</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-900">{selectedTour.currentBookings}/{selectedTour.maxParticipants}</span>
+                          <span className="text-xs text-gray-500">{calculateOccupancyRate(selectedTour.currentBookings, selectedTour.maxParticipants)}%</span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            className={`h-2 rounded-full ${calculateOccupancyRate(selectedTour.currentBookings, selectedTour.maxParticipants) > 80 ? 'bg-red-500' :
+                              calculateOccupancyRate(selectedTour.currentBookings, selectedTour.maxParticipants) > 60 ? 'bg-yellow-500' : 'bg-green-500'
+                              }`}
+                            style={{ width: `${calculateOccupancyRate(selectedTour.currentBookings, selectedTour.maxParticipants)}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4 md:col-span-2">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Destinations</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedTour.destinations.map((dest: string, i: number) => (
+                          <div key={i} className="flex items-center space-x-1 px-2 py-1 bg-gray-100 rounded text-xs">
+                            <MapPin className="w-3 h-3 text-gray-400" />
+                            <span>{dest}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Price</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">{selectedTour.price}</span>
+                        <span className="text-xs text-gray-500">{selectedTour.currency}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Guide</h4>
+                      <div className="space-y-1">
+                        <p className="text-sm text-gray-900">{selectedTour.guide}</p>
+                        <p className="text-xs text-gray-500">{selectedTour.phone}</p>
+                      </div>
+                    </div>
+
+                    {selectedTour.includes && (
+                      <div className="bg-gray-50 rounded-lg p-4 md:col-span-2">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-3">Includes</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedTour.includes.map((item: string, i: number) => (
+                            <div key={i} className="px-2 py-1 bg-gray-100 rounded text-xs">{item}</div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedTour.highlights && (
+                      <div className="bg-gray-50 rounded-lg p-4 md:col-span-2">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-3">Highlights</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedTour.highlights.map((item: string, i: number) => (
+                            <div key={i} className="px-2 py-1 bg-gray-100 rounded text-xs">{item}</div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedTour.status)}`}>
+                        {getStatusIcon(selectedTour.status)}
+                        <span className="ml-1">{selectedTour.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedTour(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Tour Modal */}
           {showAddModal && (

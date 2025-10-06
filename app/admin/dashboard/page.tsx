@@ -132,7 +132,7 @@ export default function AdminDashboard() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2 px-4 py-2 bg-red-50 rounded-lg">
                 <AlertCircle className="w-5 h-5 text-red-600" />
-                <span className="text-sm font-medium text-red-600">4 Pending Tasks</span>
+                <span className="text-sm font-medium text-red-600">{pendingTasks.length} Pending Tasks</span>
               </div>
             </div>
           </div>
@@ -233,8 +233,8 @@ export default function AdminDashboard() {
                     <div className="text-right">
                       <p className="font-semibold text-gray-900">{booking.amount}</p>
                       <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${booking.status === 'Confirmed' ? 'bg-green-100 text-green-800' :
-                          booking.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-blue-100 text-blue-800'
+                        booking.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-blue-100 text-blue-800'
                         }`}>
                         {booking.status}
                       </span>
@@ -257,10 +257,10 @@ export default function AdminDashboard() {
                   <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div className="flex items-center space-x-3">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${task.priority === 'High' ? 'bg-red-100' :
-                          task.priority === 'Medium' ? 'bg-yellow-100' : 'bg-green-100'
+                        task.priority === 'Medium' ? 'bg-yellow-100' : 'bg-green-100'
                         }`}>
                         <Clock className={`w-5 h-5 ${task.priority === 'High' ? 'text-red-600' :
-                            task.priority === 'Medium' ? 'text-yellow-600' : 'text-green-600'
+                          task.priority === 'Medium' ? 'text-yellow-600' : 'text-green-600'
                           }`} />
                       </div>
                       <div>
@@ -270,8 +270,8 @@ export default function AdminDashboard() {
                     </div>
                     <div className="text-right">
                       <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${task.priority === 'High' ? 'bg-red-100 text-red-800' :
-                          task.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
+                        task.priority === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-green-100 text-green-800'
                         }`}>
                         {task.priority}
                       </span>

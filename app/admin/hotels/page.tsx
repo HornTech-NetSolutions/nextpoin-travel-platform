@@ -350,12 +350,6 @@ export default function AdminHotelsPage() {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Hotel Details</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Location</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Rating & Stars</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Rooms</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Amenities</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
                   </tr>
                 </thead>
@@ -376,75 +370,9 @@ export default function AdminHotelsPage() {
                           <div>
                             <p className="font-medium text-gray-900">{hotel.name}</p>
                             <p className="text-sm text-gray-600">ID: {hotel.id}</p>
-                            <p className="text-xs text-gray-500">{hotel.checkIn} - {hotel.checkOut}</p>
+                            <p className="text-xs text-gray-500">{hotel.location}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{hotel.location}</span>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-1">{hotel.address}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <div className="flex items-center space-x-1">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-4 h-4 ${i < hotel.stars ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-sm font-medium text-gray-900">{hotel.rating}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm text-gray-900">{hotel.rooms - hotel.available}/{hotel.rooms}</span>
-                            <span className="text-xs text-gray-500">{calculateOccupancyRate(hotel.available, hotel.rooms)}%</span>
-                          </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${calculateOccupancyRate(hotel.available, hotel.rooms) > 80 ? 'bg-red-500' :
-                                calculateOccupancyRate(hotel.available, hotel.rooms) > 60 ? 'bg-yellow-500' : 'bg-green-500'
-                                }`}
-                              style={{ width: `${calculateOccupancyRate(hotel.available, hotel.rooms)}%` }}
-                            ></div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">{hotel.price}</span>
-                          <span className="text-xs text-gray-500">{hotel.currency}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-wrap gap-1">
-                          {hotel.amenities.slice(0, 3).map((amenity, i) => (
-                            <div key={i} className="flex items-center space-x-1 px-2 py-1 bg-gray-100 rounded text-xs">
-                              {getAmenityIcon(amenity)}
-                              <span>{amenity}</span>
-                            </div>
-                          ))}
-                          {hotel.amenities.length > 3 && (
-                            <div className="px-2 py-1 bg-gray-100 rounded text-xs">
-                              +{hotel.amenities.length - 3}
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(hotel.status)}`}>
-                          {getStatusIcon(hotel.status)}
-                          <span className="ml-1">{hotel.status}</span>
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
@@ -480,6 +408,139 @@ export default function AdminHotelsPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Hotel Details Modal */}
+          {selectedHotel && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Hotel Details</h3>
+                    <button
+                      onClick={() => setSelectedHotel(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-green-600 to-green-700 rounded-lg flex items-center justify-center">
+                      <MapPin className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedHotel.name}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedHotel.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Location</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedHotel.location}</span>
+                        </div>
+                        <p className="text-xs text-gray-500">{selectedHotel.address}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Check-in/Check-out</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-900">Check-in</span>
+                          <span className="text-sm text-gray-600">{selectedHotel.checkIn}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-900">Check-out</span>
+                          <span className="text-sm text-gray-600">{selectedHotel.checkOut}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Rooms & Occupancy</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-900">{selectedHotel.rooms - selectedHotel.available}/{selectedHotel.rooms}</span>
+                          <span className="text-xs text-gray-500">{calculateOccupancyRate(selectedHotel.available, selectedHotel.rooms)}%</span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            className={`h-2 rounded-full ${calculateOccupancyRate(selectedHotel.available, selectedHotel.rooms) > 80 ? 'bg-red-500' :
+                              calculateOccupancyRate(selectedHotel.available, selectedHotel.rooms) > 60 ? 'bg-yellow-500' : 'bg-green-500'
+                              }`}
+                            style={{ width: `${calculateOccupancyRate(selectedHotel.available, selectedHotel.rooms)}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Price</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">{selectedHotel.price}</span>
+                        <span className="text-xs text-gray-500">{selectedHotel.currency}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Rating & Stars</h4>
+                      <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-4 h-4 ${i < selectedHotel.stars ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-sm font-medium text-gray-900">{selectedHotel.rating}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4 md:col-span-2">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Amenities</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedHotel.amenities.map((amenity: string, idx: number) => (
+                          <div key={idx} className="flex items-center space-x-1 px-2 py-1 bg-gray-100 rounded text-xs">
+                            {getAmenityIcon(amenity)}
+                            <span>{amenity}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedHotel.status)}`}>
+                        {getStatusIcon(selectedHotel.status)}
+                        <span className="ml-1">{selectedHotel.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedHotel(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Hotel Modal */}
           {showAddModal && (

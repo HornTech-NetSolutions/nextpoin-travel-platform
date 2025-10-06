@@ -339,15 +339,8 @@ export default function AdminRentalsPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Rental Details</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Category & Type</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Location</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Specifications</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Owner</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Rating</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Status</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900 align-top">Rental Details</th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-900 align-top">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -359,73 +352,17 @@ export default function AdminRentalsPage() {
                       transition={{ duration: 0.3, delay: index * 0.1 }}
                       className="hover:bg-gray-50 transition-colors duration-200"
                     >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-3">
+                      <td className="px-6 py-4 align-top">
+                        <div className="flex items-start space-x-3">
                           <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
                             {getCategoryIcon(rental.category)}
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">{rental.name}</p>
                             <p className="text-sm text-gray-600">ID: {rental.id}</p>
-                            <p className="text-xs text-gray-500">{rental.description}</p>
+                            <p className="text-xs text-gray-500">{rental.location}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{rental.category}</p>
-                          <p className="text-sm text-gray-600">{rental.type}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <MapPin className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-900">{rental.location}</span>
-                          </div>
-                          <p className="text-xs text-gray-500 mt-1">{rental.address}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          {rental.category === 'Accommodation' ? (
-                            <>
-                              <p className="text-sm text-gray-900">{rental.bedrooms} bed, {rental.bathrooms} bath</p>
-                              <p className="text-sm text-gray-600">Capacity: {rental.capacity} people</p>
-                            </>
-                          ) : (
-                            <>
-                              <p className="text-sm text-gray-900">{rental.type}</p>
-                              <p className="text-sm text-gray-600">Capacity: {rental.capacity} people</p>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-sm text-gray-900">{rental.owner}</p>
-                          <p className="text-xs text-gray-500">{rental.phone}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <DollarSign className="w-4 h-4 text-gray-400" />
-                          <span className="font-semibold text-gray-900">{rental.price}</span>
-                          <span className="text-xs text-gray-500">{rental.currency}</span>
-                          <span className="text-xs text-gray-500">/{rental.period}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center space-x-1">
-                          <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                          <span className="text-sm font-medium text-gray-900">{rental.rating}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(rental.status)}`}>
-                          {getStatusIcon(rental.status)}
-                          <span className="ml-1">{rental.status}</span>
-                        </span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center space-x-2">
@@ -461,6 +398,132 @@ export default function AdminRentalsPage() {
               </table>
             </div>
           </motion.div>
+
+          {/* View Rental Details Modal */}
+          {selectedRental && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              >
+                <div className="p-6 border-b border-gray-200">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-gray-900">Rental Details</h3>
+                    <button
+                      onClick={() => setSelectedRental(null)}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
+                      <XCircle className="w-5 h-5 text-gray-400" />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                      {getCategoryIcon(selectedRental.category)}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedRental.name}</p>
+                      <p className="text-xs text-gray-500">ID: {selectedRental.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Category & Type</h4>
+                      <p className="text-sm text-gray-900">{selectedRental.category}</p>
+                      <p className="text-sm text-gray-600">{selectedRental.type}</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Location</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="text-sm text-gray-900">{selectedRental.location}</span>
+                        </div>
+                        <p className="text-xs text-gray-500">{selectedRental.address}</p>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Specifications</h4>
+                      {selectedRental.category === 'Accommodation' ? (
+                        <div className="space-y-1">
+                          <p className="text-sm text-gray-900">{selectedRental.bedrooms} bed, {selectedRental.bathrooms} bath</p>
+                          <p className="text-sm text-gray-600">Capacity: {selectedRental.capacity} people</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <p className="text-sm text-gray-900">{selectedRental.type}</p>
+                          <p className="text-sm text-gray-600">Capacity: {selectedRental.capacity} people</p>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Owner</h4>
+                      <p className="text-sm text-gray-900">{selectedRental.owner}</p>
+                      <p className="text-xs text-gray-500">{selectedRental.phone}</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Price</h4>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign className="w-4 h-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">{selectedRental.price}</span>
+                        <span className="text-xs text-gray-500">{selectedRental.currency}</span>
+                        <span className="text-xs text-gray-500">/{selectedRental.period}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4 md:col-span-2">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Amenities</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedRental.amenities.map((amenity: string, i: number) => (
+                          <div key={i} className="px-2 py-1 bg-gray-100 rounded text-xs">{amenity}</div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Rating</h4>
+                      <div className="flex items-center space-x-1">
+                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
+                        <span className="text-sm font-medium text-gray-900">{selectedRental.rating}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Status</h4>
+                      <span className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedRental.status)}`}>
+                        {getStatusIcon(selectedRental.status)}
+                        <span className="ml-1">{selectedRental.status}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {selectedRental.description && (
+                    <div className="bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-sm font-semibold text-gray-900 mb-3">Description</h4>
+                      <p className="text-sm text-gray-700">{selectedRental.description}</p>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setSelectedRental(null)}
+                      className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
 
           {/* Add Rental Modal */}
           {showAddModal && (
