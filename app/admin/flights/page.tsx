@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import axios from 'axios';
 import { useLanguage } from '@/contexts/LanguageContext'
 import { motion } from 'framer-motion'
 import {
@@ -25,6 +26,23 @@ import {
 } from 'lucide-react'
 import Navigation from '@/components/Navigation'
 
+interface Flight {
+  id: string
+  airline: string
+  flight_number: string
+  origin: string
+  destination: string
+  route: string
+  departure: string
+  arrival: string
+  duration: string
+  aircraft: string
+  capacity: number
+  booked: number
+  price: number
+  status: string
+}
+
 export default function AdminFlightsPage() {
   const { t } = useLanguage()
   const [searchTerm, setSearchTerm] = useState('')
@@ -32,111 +50,39 @@ export default function AdminFlightsPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
-  const [selectedFlight, setSelectedFlight] = useState<any>(null)
-  const [editingFlight, setEditingFlight] = useState<any>(null)
-  const [deletingFlight, setDeletingFlight] = useState<any>(null)
+  const [selectedFlight, setSelectedFlight] = useState<Flight | null>(null)
+  const [editingFlight, setEditingFlight] = useState<Flight | null>(null)
+  const [deletingFlight, setDeletingFlight] = useState<Flight | null>(null)
 
-  const flights = [
-    {
-      id: 'EK001',
-      airline: 'Emirates',
-      flightNumber: 'EK 1234',
-      from: 'Mogadishu (MGQ)',
-      to: 'Dubai (DXB)',
-      departure: '2024-01-20T08:30:00',
-      arrival: '2024-01-20T12:45:00',
-      duration: '4h 15m',
-      aircraft: 'Boeing 777-300ER',
-      capacity: 354,
-      booked: 287,
-      price: 450,
-      status: 'Active',
-      route: 'Direct',
-      created: '2024-01-15',
-      lastUpdated: '2024-01-18'
-    },
-    {
-      id: 'TK002',
-      airline: 'Turkish Airlines',
-      flightNumber: 'TK 5678',
-      from: 'Mogadishu (MGQ)',
-      to: 'Istanbul (IST)',
-      departure: '2024-01-21T14:20:00',
-      arrival: '2024-01-21T20:35:00',
-      duration: '6h 15m',
-      aircraft: 'Airbus A330-300',
-      capacity: 289,
-      booked: 234,
-      price: 380,
-      status: 'Active',
-      route: 'Direct',
-      created: '2024-01-16',
-      lastUpdated: '2024-01-19'
-    },
-    {
-      id: 'ET003',
-      airline: 'Ethiopian Airlines',
-      flightNumber: 'ET 9012',
-      from: 'Mogadishu (MGQ)',
-      to: 'Addis Ababa (ADD)',
-      departure: '2024-01-22T10:15:00',
-      arrival: '2024-01-22T12:30:00',
-      duration: '2h 15m',
-      aircraft: 'Boeing 737-800',
-      capacity: 162,
-      booked: 98,
-      price: 280,
-      status: 'Active',
-      route: 'Direct',
-      created: '2024-01-17',
-      lastUpdated: '2024-01-20'
-    },
-    {
-      id: 'QR004',
-      airline: 'Qatar Airways',
-      flightNumber: 'QR 3456',
-      from: 'Mogadishu (MGQ)',
-      to: 'Doha (DOH)',
-      departure: '2024-01-23T16:45:00',
-      arrival: '2024-01-23T21:20:00',
-      duration: '4h 35m',
-      aircraft: 'Boeing 787-8',
-      capacity: 254,
-      booked: 189,
-      price: 520,
-      status: 'Scheduled',
-      route: 'Direct',
-      created: '2024-01-18',
-      lastUpdated: '2024-01-21'
-    },
-    {
-      id: 'SV005',
-      airline: 'Saudia',
-      flightNumber: 'SV 7890',
-      from: 'Mogadishu (MGQ)',
-      to: 'Jeddah (JED)',
-      departure: '2024-01-24T11:30:00',
-      arrival: '2024-01-24T15:45:00',
-      duration: '4h 15m',
-      aircraft: 'Boeing 777-200ER',
-      capacity: 298,
-      booked: 156,
-      price: 420,
-      status: 'Maintenance',
-      route: 'Direct',
-      created: '2024-01-19',
-      lastUpdated: '2024-01-22'
-    }
-  ]
+  const [flights, setFlights] = useState<Flight[]>([]);
 
-  const filteredFlights = flights.filter(flight => {
+  // Fetch Flight Data from API
+   useEffect(() => {
+    const fetchFlights = async () => {
+      try {
+        const response = await axios.get('http://localhost:3001/api/flights/flights');
+        setFlights(response.data);
+      } catch (error) {
+        console.error('Error fetching flights:', error);
+      }
+    };
+
+    fetchFlights();
+  }, []);
+
+  // If you use filteredFlights, set it here
+
+  const filteredFlights: Flight[] = flights.filter((flight: Flight) => {
     const matchesSearch = flight.airline.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      flight.flightNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      flight.from.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      flight.to.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesFilter = filterStatus === 'all' || flight.status.toLowerCase() === filterStatus.toLowerCase()
-    return matchesSearch && matchesFilter
-  })
+      flight.flight_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      flight.origin.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      flight.destination.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesFilter = filterStatus === 'all' || flight.status.toLowerCase() === filterStatus.toLowerCase();
+
+    return matchesSearch && matchesFilter;
+  });
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -351,7 +297,7 @@ export default function AdminFlightsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                  {filteredFlights.map((flight, index) => (
+                  {flights.map((flight, index) => (
                     <motion.tr
                       key={flight.id}
                       initial={{ opacity: 0, y: 20 }}
@@ -366,7 +312,7 @@ export default function AdminFlightsPage() {
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">{flight.airline}</p>
-                            <p className="text-sm text-gray-600">{flight.flightNumber}</p>
+                            <p className="text-sm text-gray-600">{flight.flight_number}</p>
                             <p className="text-xs text-gray-500">ID: {flight.id}</p>
                           </div>
                         </div>
@@ -433,7 +379,7 @@ export default function AdminFlightsPage() {
                       <Plane className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="font-medium text-gray-900">{selectedFlight.airline} • {selectedFlight.flightNumber}</p>
+                      <p className="font-medium text-gray-900">{selectedFlight.airline} • {selectedFlight.flight_number}</p>
                       <p className="text-xs text-gray-500">ID: {selectedFlight.id}</p>
                     </div>
                   </div>
@@ -444,11 +390,11 @@ export default function AdminFlightsPage() {
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{selectedFlight.from}</span>
+                          <span className="text-sm text-gray-900">{selectedFlight.origin}</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-gray-400" />
-                          <span className="text-sm text-gray-900">{selectedFlight.to}</span>
+                          <span className="text-sm text-gray-900">{selectedFlight.destination}</span>
                         </div>
                         <p className="text-xs text-gray-500">{selectedFlight.route}</p>
                       </div>
@@ -678,23 +624,23 @@ export default function AdminFlightsPage() {
                         <label className="block text-sm font-medium text-gray-700 mb-2">Flight Number</label>
                         <input
                           type="text"
-                          defaultValue={editingFlight.flightNumber}
+                          defaultValue={editingFlight.flight_number}
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">From</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">origin</label>
                         <input
                           type="text"
-                          defaultValue={editingFlight.from}
+                          defaultValue={editingFlight.origin}
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">To</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">destination</label>
                         <input
                           type="text"
-                          defaultValue={editingFlight.to}
+                          defaultValue={editingFlight.destination}
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                       </div>
@@ -804,9 +750,9 @@ export default function AdminFlightsPage() {
                           <Plane className="w-5 h-5 text-white" />
                         </div>
                         <div>
-                          <p className="font-medium text-gray-900">{deletingFlight.airline} {deletingFlight.flightNumber}</p>
-                          <p className="text-sm text-gray-600">{deletingFlight.from} → {deletingFlight.to}</p>
-                          <p className="text-xs text-gray-500">ID: {deletingFlight.id}</p>
+                          <p className="font-medium text-gray-900">{deletingFlight.airline} {deletingFlight.flight_number}</p>
+                          <p className="text-sm text-gray-600">{deletingFlight.origin} → {deletingFlight.destination}</p>
+                          <p className="text-xs text-gray-500">ID: {deletingFlight.id} </p>
                         </div>
                       </div>
                     </div>
