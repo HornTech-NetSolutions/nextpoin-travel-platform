@@ -1,5 +1,6 @@
 'use client'
 
+import type { ChangeEvent, FormEvent } from "react";
 import { useState, useEffect } from 'react'
 import axios from 'axios';
 import { useLanguage } from '@/contexts/LanguageContext'
@@ -53,7 +54,66 @@ export default function AdminFlightsPage() {
   const [selectedFlight, setSelectedFlight] = useState<Flight | null>(null)
   const [editingFlight, setEditingFlight] = useState<Flight | null>(null)
   const [deletingFlight, setDeletingFlight] = useState<Flight | null>(null)
+ const [formData, setFormData] = useState({
+    airline: "",
+    flight_number: "",
+    origin: "",
+    destination: "",
+    departure: "",
+    arrival: "",
+    aircraft: "",
+    capacity: "",
+    price: "",
+    status: "Scheduled",
+  });
 
+  // Handle input changes
+  
+
+const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const { name, value } = e.target;
+  setFormData((prev) => ({ ...prev, [name]: value }));
+};
+
+const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  // your submit logic here
+
+
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3001/api/flights/flights",
+        formData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      alert("Flight added successfully!");
+      console.log(response.data);
+
+      // Optionally close modal and reset form
+      setShowAddModal(false);
+      setFormData({
+        airline: "",
+        flight_number: "",
+        origin: "",
+        destination: "",
+        departure: "",
+        arrival: "",
+        aircraft: "",
+        capacity: "",
+        price: "",
+        status: "Scheduled",
+      });
+    } catch (error) {
+      console.error("Error adding flight:", error);
+      alert("Failed to add flight. Check the console for details.");
+    }
+  };
   const [flights, setFlights] = useState<Flight[]>([]);
 
   // Fetch Flight Data from API
@@ -486,104 +546,147 @@ export default function AdminFlightsPage() {
                   </div>
                 </div>
                 <div className="p-6">
-                  <form className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Airline</label>
-                        <input
-                          type="text"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Emirates"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Flight Number</label>
-                        <input
-                          type="text"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="EK 1234"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">From</label>
-                        <input
-                          type="text"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Mogadishu (MGQ)"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">To</label>
-                        <input
-                          type="text"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Dubai (DXB)"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Departure</label>
-                        <input
-                          type="datetime-local"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Arrival</label>
-                        <input
-                          type="datetime-local"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Aircraft</label>
-                        <input
-                          type="text"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Boeing 777-300ER"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Capacity</label>
-                        <input
-                          type="number"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="354"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Price ($)</label>
-                        <input
-                          type="number"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="450"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                        <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                          <option value="scheduled">Scheduled</option>
-                          <option value="active">Active</option>
-                          <option value="maintenance">Maintenance</option>
-                          <option value="cancelled">Cancelled</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-                      <button
-                        type="button"
-                        onClick={() => setShowAddModal(false)}
-                        className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
-                      >
-                        Add Flight
-                      </button>
-                    </div>
-                  </form>
+                  <form className="space-y-6" onSubmit={handleSubmit}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Airline</label>
+          <input
+            name="airline"
+            type="text"
+            value={formData.airline}
+            onChange={handleChange}
+            placeholder="Emirates"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Flight Number</label>
+          <input
+            name="flight_number"
+            type="text"
+            value={formData.flight_number}
+            onChange={handleChange}
+            placeholder="EK 1234"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">From</label>
+          <input
+            name="origin"
+            type="text"
+            value={formData.origin}
+            onChange={handleChange}
+            placeholder="Mogadishu (MGQ)"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">To</label>
+          <input
+            name="destination"
+            type="text"
+            value={formData.destination}
+            onChange={handleChange}
+            placeholder="Dubai (DXB)"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Departure</label>
+          <input
+            name="departure"
+            type="datetime-local"
+            value={formData.departure}
+            onChange={handleChange}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Arrival</label>
+          <input
+            name="arrival"
+            type="datetime-local"
+            value={formData.arrival}
+            onChange={handleChange}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Aircraft</label>
+          <input
+            name="aircraft"
+            type="text"
+            value={formData.aircraft}
+            onChange={handleChange}
+            placeholder="Boeing 777-300ER"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Capacity</label>
+          <input
+            name="capacity"
+            type="number"
+            value={formData.capacity}
+            onChange={handleChange}
+            placeholder="354"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Price ($)</label>
+          <input
+            name="price"
+            type="number"
+            value={formData.price}
+            onChange={handleChange}
+            placeholder="450"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
+          <select
+            name="status"
+            value={formData.status}
+            onChange={handleChange}
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="Scheduled">Scheduled</option>
+            <option value="Active">Active</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+        <button
+          type="button"
+          onClick={() => setShowAddModal(false)}
+          className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+        >
+          Add Flight
+        </button>
+      </div>
+    </form>
+  
                 </div>
               </motion.div>
             </div>
